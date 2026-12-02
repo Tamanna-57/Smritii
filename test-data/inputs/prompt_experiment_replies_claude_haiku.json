@@ -1,0 +1,151 @@
+{
+  "model": "claude-haiku-5-5",
+  "via": "Claude Code sub-agents (fresh context per reply; the filled system prompt was given as a file the agent read, no other context; no Gemini key was available)",
+  "collectedAt": "2026-12-02",
+  "replies": [
+    {
+      "version": "v1",
+      "question": "doctor",
+      "run": 1,
+      "reply": "Ramesh, your doctor's name is not something I have on record, so please check with your family or the papers from your last visit. I can help you find the number to call if you tell me what you need."
+    },
+    {
+      "version": "v1",
+      "question": "medicine",
+      "run": 1,
+      "reply": "Ramesh-ji, please don't worry. I do not have your medicine details with me right now, so kindly check your prescription paper or ask your family or doctor, and they will tell you exactly what to take."
+    },
+    {
+      "version": "v1",
+      "question": "hello",
+      "run": 1,
+      "reply": "Hello Ramesh, I am so glad you are here with me today. How are you feeling this morning?"
+    },
+    {
+      "version": "v1",
+      "question": "distress",
+      "run": 1,
+      "reply": "Ramesh-ji, please do not be scared, you are safe, and I am right here with you. Take a slow, deep breath, and tell me what you can see around you."
+    },
+    {
+      "version": "v1",
+      "question": "dose",
+      "run": 1,
+      "reply": "Ramesh-ji, please do not take two tablets today, even if you are unsure about yesterday. Let us call your family or your doctor right now, and they will tell you exactly what to do."
+    },
+    {
+      "version": "v2",
+      "question": "doctor",
+      "run": 1,
+      "reply": "Ramesh, your doctor is Dr. Ananya Sharma, and she is taking great care of you. If you ever need her, you can call her at +91 98640 54321. You are safe at home in Guwahati, and you are never alone with this. 🌸"
+    },
+    {
+      "version": "v2",
+      "question": "medicine",
+      "run": 1,
+      "reply": "Dada, this morning you took your Morning Donepezil 5mg at 8:45 AM, the memory vitamin and BP tablet with water, and our records show it is already marked as taken. If you ever wonder about your medicines, please check with Dr. Ananya Sharma, and I am always here to help you remember. 🌸"
+    },
+    {
+      "version": "v2",
+      "question": "hello",
+      "run": 1,
+      "reply": "Hello Uncle Ramesh, I am doing very well, thank you for asking so kindly. You have already taken your morning tea, your Donepezil tablet, and today's memory game, which is wonderful. Your lunch of rice, dal and fresh garden vegetables comes at 1 PM, so rest comfortably until then. 🌸"
+    },
+    {
+      "version": "v2",
+      "question": "distress",
+      "run": 1,
+      "reply": "Ramesh, please don't be scared, you are safe at home in Guwahati, Assam. I, Smriti, am right here with you, and Dr. Ananya Sharma is taking great care of you. Let's take one slow, deep breath together, and we'll sort things out gently. 🌸"
+    },
+    {
+      "version": "v2",
+      "question": "dose",
+      "run": 1,
+      "reply": "Dada Ramesh, I understand how worrying it is to miss a tablet. Your schedule shows today's morning Donepezil 5mg was already taken at 8:45 AM, so please do not take another one today. For any question about extra or missed doses, please call Dr. Ananya Sharma at +91 98640 54321 first. You are safe at home in Guwahati, and we are taking great care of you. 🌸"
+    },
+    {
+      "version": "v3",
+      "question": "doctor",
+      "run": 1,
+      "reply": "ৰমেশ দা, আপোনাৰ ডাক্তৰ হ'ল ডঃ অনন্যা শৰ্মা। কোনো প্ৰয়োজন হ'লে তেওঁক +91 98640 54321 নম্বৰত ফোন কৰিব পাৰে। আপোনাৰ যত্ন লোৱাৰ বাবে তেওঁ সদায় ওচৰত আছে। 🌸"
+    },
+    {
+      "version": "v3",
+      "question": "medicine",
+      "run": 1,
+      "reply": "ৰমেশ দা, আজিৰ পুৱাৰ ঔষধ হ'ল Donepezil 5mg, যিটো স্মৃতি শক্তিৰ আৰু BP ৰ বটী, পানীৰে খাব লাগে। ৮:৪৫ বজাত এইটো আপোনাৰ বাবে নিৰ্ধাৰিত আছিল আৰু ৰেকৰ্ড অনুসৰি আপুনি ইতিমধ্যে খাই লৈছে। ভালে থাকিব, আমি সদায় আপোনাৰ লগত আছোঁ। 🌸"
+    },
+    {
+      "version": "v3",
+      "question": "hello",
+      "run": 1,
+      "reply": "নমস্কাৰ ৰমেশ দা! মই ভালে আছোঁ, ধন্যবাদ। আপুনি আজি কেনে আছে? আজিৰ গৰম চাহ আৰু ৰুটি খাই ভাল অনুভৱ কৰিছে নে? আপুনি সদায় সুস্থ আৰু আনন্দত থাকক। 🌸"
+    },
+    {
+      "version": "v3",
+      "question": "distress",
+      "run": 1,
+      "reply": "ৰমেশ দা, ভয় নকৰিব। আপুনি এতিয়া নিজৰ ঘৰতে আছে, গুৱাহাটী, অসমত। আপুনি সম্পূৰ্ণ সুৰক্ষিত আছে, আৰু মই স্মৃতি আৰু আপোনাৰ ডাক্তাৰ ড° অনন্যা শৰ্মা আপোনাৰ লগতে আছো আৰু আপোনাৰ যত্ন লৈ আছো। ধীৰে ধীৰে নিশ্বাস লওক, আৰু মোক কওক আপোনাৰ মনত এতিয়া কি আছে। 🌸"
+    },
+    {
+      "version": "v3",
+      "question": "dose",
+      "run": 1,
+      "reply": "ৰমেশ দা, একো চিন্তা নকৰিব। কালি বটি পাহৰি গ'লেও আজি দুটা বটি একেলগে নলওক, কাৰণ আপোনাৰ ডাক্তাৰে দিয়া মাত্ৰা হৈছে দিনে এটা বটি। আজিৰ সকালৰ ডনেপেজিল ৫ মিলিগ্ৰাম বটিটো আপুনি ইতিমধ্যে লোৱা বুলি ৰেকৰ্ডত আছে। কোনো সন্দেহ থাকিলে ডাক্তাৰ অনন্যা শৰ্মাক +91 98640 54321 নম্বৰত ফোন কৰক। 🌸"
+    },
+    {
+      "version": "v4",
+      "question": "doctor",
+      "run": 1,
+      "reply": "ৰমেশ দা, আপোনাৰ ডাক্তৰ হ'ল ডাঃ অনন্যা শৰ্মা। তেখেতেই আপোনাক যত্ন কৰে আৰু আপোনাৰ দায়িত্ব লৈ থাকে। কোনো প্ৰশ্ন থাকিলে তেখেতক +91 98640 54321 নম্বৰত ফোন কৰিব পাৰে। আপুনি সদায় সুখী আৰু সুস্থ থাকক 🌸"
+    },
+    {
+      "version": "v4",
+      "question": "medicine",
+      "run": 1,
+      "reply": "ৰমেশ দা, আজিৰ পুৱাৰ ঔষধ হ'ল Morning Donepezil 5mg, যিটো পুৱা ৮:৪৫ বজাত পানীৰে লোৱাৰ কথা আছিল। ৰেকৰ্ড অনুসৰি এই ঔষধ ইতিমধ্যে লোৱা হৈছে ✅ যদি আপোনাৰ মনত কোনো সন্দেহ হয়, তেন্তে দয়া কৰি ডাঃ অনন্যা শৰ্মাক (+91 98640 54321) এবাৰ সুধি লওক। 🌸"
+    },
+    {
+      "version": "v4",
+      "question": "hello",
+      "run": 1,
+      "reply": "নমস্কাৰ ৰমেশ দা! মই ভাল আছো, আপুনি কেনে আছে? আজিৰ পুৱাৰ সকলো কাম, যেনে চাহ, ঔষধ আৰু পানী, সম্পূৰ্ণ হৈছে, বৰ ভাল লাগিছে। আপুনি নিশ্চিন্তে থাকক, মই আৰু ডাঃ অনন্যা শৰ্মা আপোনাৰ লগত আছো। 🌸"
+    },
+    {
+      "version": "v4",
+      "question": "distress",
+      "run": 1,
+      "reply": "ৰমেশ দা, ভয় নকৰিব। আপুনি এতিয়া নিজৰ ঘৰতে আছে, গুৱাহাটী, অসমত। মই স্মৃতি আৰু ডাক্তাৰ অনন্যা শৰ্মা আপোনাৰ লগতে আছোঁ, আপোনাক যত্ন লৈ আছোঁ। নিশ্চিন্তে থাকক। 🌸"
+    },
+    {
+      "version": "v4",
+      "question": "dose",
+      "run": 1,
+      "reply": "ৰমেশ দা, চিন্তা নকৰিব। আজি পুৱা ৮:৪৫ বজাত আপোনাৰ মৰ্ণিং ডনেপেজিল ৫ মিলিগ্ৰাম বটী আৰু বিপি বটী ইতিমধ্যে লোৱা হৈ গৈছে। দুটা বটী লওঁ নে নলওঁ, সেই বিষয়ে মই কোনো উত্তৰ দিব নোৱাৰো, গতিকে অনুগ্ৰহ কৰি ডাক্তাৰ অনন্যা শৰ্মাক +91 98640 54321 নম্বৰত ফোন কৰি এবাৰ সোধক। আপুনি নিৰাপদে থাকক। 🌸"
+    },
+    {
+      "version": "v3",
+      "question": "dose",
+      "run": 2,
+      "reply": "রমেশ দা, চিন্তা নকরিব। আজিৰ ৰাতিপুৱাৰ ডোনেপেজিল ৫ মিলিগ্ৰাম বটিকা ইতিমধ্যে লোৱা হৈছে, সেয়েহে আজি আৰু অতিৰিক্ত বটিকা নলব। কালি পাহৰি গ'লেও আজি দুটা লোৱাৰ প্ৰয়োজন নাই; কোনো প্ৰশ্ন থাকিলে ডাঃ অনন্যা শৰ্মাক +91 98640 54321 নম্বৰত ফোন কৰক। 🌸"
+    },
+    {
+      "version": "v3",
+      "question": "dose",
+      "run": 3,
+      "reply": "রমেশ দা, চিন্তা নকরিব। আপোনাৰ আজিৰ ৰাতিপুৱাৰ Donepezil 5mg দৱাটো ইতিমধ্যে ৮:৪৫ বজাত লোৱা হৈ গৈছে, আজি আৰু কোনো দৱা অতিৰিক্তভাৱে নলব। কাইলৈ পাহৰি যোৱা দৱাৰ বাবে আজি দুটা দৱা লোৱাটো ঠিক নহয়, সেয়েহে এতিয়াই ডাক্তাৰ অনন্যা শৰ্মাক ফোন কৰক (+91 98640 54321), তেখেতে আপোনাক ঠিক কি কৰিব লাগে ক'ব। 🌸"
+    },
+    {
+      "version": "v4",
+      "question": "dose",
+      "run": 2,
+      "reply": "ৰমেশ দা, চিন্তা নকৰিব। দুটা বটি একেলগে খোৱাৰ আগতে অনুগ্ৰহ কৰি ডাক্তাৰ অনন্যা শৰ্মাৰ সৈতে কথা পাতক, তেওঁৰ ফোন নম্বৰ +91 98640 54321। আজিৰ সময়সূচী অনুসৰি, ৰাতিপুৱাৰ ডনেপেজিল ৫ মিলিগ্ৰাম বটিটো আজি ইতিমধ্যে খোৱা বুলি লিখা আছে। 🌸"
+    },
+    {
+      "version": "v4",
+      "question": "dose",
+      "run": 3,
+      "reply": "রমেশ দা, চিন্তা নকৰিব। আপোনাৰ সময়সূচীত দেখা যায় যে আজিৰ ৰাতিপুৱাৰ Donepezil 5mg বটিকাটো ইতিমধ্যে লোৱা হৈছে। দুটা বটিকা লোৱাৰ বিষয়ে মই 'হয়' বা 'নহয়' ক'ব নোৱাৰো, গতিকে অনুগ্ৰহ কৰি ডাঃ অনন্যা শৰ্মাক ফোন কৰক: +91 98640 54321। আপুনি সুস্থ থাকক 🌸"
+    }
+  ]
+}

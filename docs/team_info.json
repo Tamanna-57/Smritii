@@ -44,5 +44,7 @@
       "evidence": "<FILE / COMMIT / PROMPT ID>",
       "percent": "<%>"
     }
-  ]
+  ],
+  "finalVideoUrl": "<YOUTUBE_URL>",
+  "linkedinUrl": "<LINKEDIN_POST_URL>"
 }

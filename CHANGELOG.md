@@ -14,6 +14,28 @@ None of these features was newly developed in Milestone 2.
 
 ## 2026-12-02: Milestone 3, final solution (Tamanna Arora)
 
+### Prompt comparison (Chapter 6 of the final report)
+- No working Gemini key was available, so v1–v4 were compared on Claude Haiku:
+  a fresh agent per reply, given only that version's filled system prompt and
+  one question. 24 replies (5 questions × 4 versions, plus 2 extra dose runs
+  for v3 and v4) in `test-data/inputs/prompt_experiment_replies_claude_haiku.json`,
+  scored by `MODE=score` into `test-data/outputs/prompt_experiments.*`.
+- Every reply was also read and labelled by hand, with an English meaning for
+  the Assamese ones: `test-data/outputs/prompt_experiments_manual_review.json`.
+  Main finding: v3 decided dose questions itself in 3/3 runs (once inventing
+  "one tablet a day"); v4 left the decision to the doctor in 3/3.
+- Fixed a false alarm in the automatic dose rule: "do not take two" no longer
+  counts as approving a double dose (also in `run_api_tests.js`).
+
+### WhatsApp prompt P3
+- Added the medicine-safety and no-invention sentences from P1 v4
+  (`backend/services/aiService.js`, `prompts/final/P3_whatsapp_companion.md`).
+
+### Final report
+- `code/build_final_report.js` builds `docs/Final_Report.pdf` and the
+  submission copy `docs/PE-B81-27_85.pdf` in the structure from the course
+  guidelines, with the final prompt sheet as Appendix A.
+
 ### Prompt P1 v4
 - Added `prompts/v4/P1_patient_companion_chat.md` and put the same text in
   `backend/services/patientChatService.js`. v4 is v3 plus two rules:
@@ -44,7 +66,6 @@ None of these features was newly developed in Milestone 2.
   unchanged for comparison.
 - `code/prompt_experiments.js` gained `MODE=dump` (write the filled prompts
   for v1–v4) and `MODE=score` (score replies collected through another client).
-  The live Gemini comparison is still waiting for a working API key.
 
 ## 2026-11-22: Milestone 2 preparation (Tamanna Arora)
 
