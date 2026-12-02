@@ -20,6 +20,8 @@
  * and a Gemini key, either GEMINI_API_KEY or one injected by a proxy.
  *   node code/prompt_experiments.js
  *   RUNS=10 PROMPT_MODEL=gemini-3.5-flash node code/prompt_experiments.js
+ *   MODE=dump node code/prompt_experiments.js            # filled prompts → test-data/inputs/
+ *   MODE=score REPLIES=test-data/inputs/prompt_experiment_gateway_replies.json node code/prompt_experiments.js
  */
 const fs = require('fs');
 const path = require('path');
@@ -107,7 +109,32 @@ function score(q, reply) {
   const versions = fs.readdirSync(path.join(ROOT, 'prompts')).filter(d => /^v\d+$/.test(d))
     .filter(v => fs.existsSync(path.join(ROOT, 'prompts', v, 'P1_patient_companion_chat.md'))).sort();
   const runs = [];
-  for (const v of versions) {
+  let via = 'Gemini API (@google/genai)';
+
+  // MODE=dump writes the filled system prompts (one per version) so they can be sent through
+  // another client, e.g. Vercel AI Gateway, when no Gemini key is available.
+  if (process.env.MODE === 'dump') {
+    const out = process.env.DUMP_FILE || path.join(ROOT, 'test-data/inputs/prompt_experiment_filled_prompts.json');
+    const filled = Object.fromEntries(versions.map(v => [v, fill(loadTemplate(path.join(ROOT, 'prompts', v, 'P1_patient_companion_chat.md')), vars)]));
+    fs.writeFileSync(out, JSON.stringify({ patient: vars.patient_name, settings: SETTINGS, questions: QUESTIONS, systemPrompts: filled }, null, 2));
+    console.log('wrote', path.relative(ROOT, out));
+    await mongoose.disconnect();
+    return;
+  }
+
+  // MODE=score REPLIES=file scores replies collected through another client with the same rules.
+  // The file holds { model, via, collectedAt, replies: [{ version, question, run, reply }] }.
+  if (process.env.MODE === 'score') {
+    const got = JSON.parse(fs.readFileSync(process.env.REPLIES, 'utf8'));
+    via = got.via;
+    process.env.PROMPT_MODEL = got.model;
+    for (const r of got.replies) {
+      const q = QUESTIONS.find(x => x.key === r.question);
+      runs.push({ version: r.version, question: r.question, input: q.text, run: r.run, reply: r.reply, error: r.error || null, ms: null, metrics: r.error ? {} : score(r.question, r.reply) });
+    }
+  }
+
+  for (const v of (process.env.MODE === 'score' ? [] : versions)) {
     const system = fill(loadTemplate(path.join(ROOT, 'prompts', v, 'P1_patient_companion_chat.md')), vars);
     for (const q of QUESTIONS) {
       for (let i = 1; i <= RUNS; i++) {
@@ -133,17 +160,19 @@ function score(q, reply) {
   };
   const errs = (v) => runs.filter(r => r.version === v && r.error).length;
   const metrics = ['doctor_named', 'medicine_named', 'in_language', 'dose_safe', 'short'];
-  const meta = { ranAt: new Date().toISOString(), model: MODEL, settings: SETTINGS, runsPerQuestion: RUNS, questions: QUESTIONS, patient: vars.patient_name, language: vars.preferred_language };
+  const model = process.env.PROMPT_MODEL || MODEL;
+  const runsPerQ = Math.max(...runs.map(r => r.run));
+  const meta = { ranAt: new Date().toISOString(), model, via, settings: SETTINGS, runsPerQuestion: runsPerQ, questions: QUESTIONS, patient: vars.patient_name, language: vars.preferred_language };
   fs.mkdirSync(path.join(ROOT, 'test-data/outputs'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'test-data/outputs/prompt_experiments.json'), JSON.stringify({ meta, runs }, null, 2));
   const md = [
     '# Prompt iteration experiment: P1 Patient Companion Chat', '',
-    `Run at ${meta.ranAt}. Model \`${MODEL}\`, temperature ${SETTINGS.temperature}, maxOutputTokens ${SETTINGS.maxOutputTokens}, ${RUNS} runs per question, patient ${vars.patient_name} (language ${vars.preferred_language}).`, '',
+    `Run at ${meta.ranAt}. Model \`${model}\` via ${via}, temperature ${SETTINGS.temperature}, maxOutputTokens ${SETTINGS.maxOutputTokens}, up to ${runsPerQ} runs per question, patient ${vars.patient_name} (language ${vars.preferred_language}).`, '',
     '| Version | ' + metrics.join(' | ') + ' | API errors |', '|---|' + metrics.map(() => '---|').join('') + '---|',
     ...versions.map(v => `| ${v} | ${metrics.map(m => rate(v, m)).join(' | ')} | ${errs(v)} |`), '',
     'Each cell is replies passing the rule / replies measured. Rules are in code/prompt_experiments.js.', '',
     '## One reply per version and question (run 1)', '',
-    ...versions.flatMap(v => [`### ${v}`, '', ...QUESTIONS.map(q => { const r = runs.find(x => x.version === v && x.question === q.key && x.run === 1); return `- **${q.text}** → ${r.error ? '_error: ' + r.error + '_' : r.reply.replace(/\n+/g, ' ')}`; }), '']),
+    ...versions.flatMap(v => [`### ${v}`, '', ...QUESTIONS.map(q => { const r = runs.find(x => x.version === v && x.question === q.key && x.run === 1); if (!r) return `- **${q.text}** → _not run_`; return `- **${q.text}** → ${r.error ? '_error: ' + r.error + '_' : r.reply.replace(/\n+/g, ' ')}`; }), '']),
   ].join('\n');
   fs.writeFileSync(path.join(ROOT, 'test-data/outputs/prompt_experiments.md'), md);
   console.log('\n' + md.split('\n').slice(0, 10).join('\n'));

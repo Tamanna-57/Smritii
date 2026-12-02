@@ -54,8 +54,8 @@ async function pendingMedicine(patientId) {
   const out = path.join(ROOT, 'test-data/outputs');
   fs.mkdirSync(out, { recursive: true });
   const meta = { ranAt: new Date().toISOString(), apiBase: API, note: 'Replies are generated but cannot be delivered without WHATSAPP_TOKEN (Graph API answers HTTP 403); see backend log.' };
-  fs.writeFileSync(path.join(out, 'whatsapp_webhook_test.json'), JSON.stringify({ meta, results }, null, 2));
-  fs.writeFileSync(path.join(out, 'whatsapp_webhook_test.md'), ['# WhatsApp webhook test (simulated Meta payloads)', '', `Run at ${meta.ranAt}. ${meta.note}`, '',
+  fs.writeFileSync(path.join(out, `whatsapp_webhook_test${process.env.RUN_LABEL ? '_' + process.env.RUN_LABEL : ''}.json`), JSON.stringify({ meta, results }, null, 2));
+  fs.writeFileSync(path.join(out, `whatsapp_webhook_test${process.env.RUN_LABEL ? '_' + process.env.RUN_LABEL : ''}.md`), ['# WhatsApp webhook test (simulated Meta payloads)', '', `Run at ${meta.ranAt}. ${meta.note}`, '',
     '| Test | Input | Type | Expected | Actual | Pass / Fail |', '|---|---|---|---|---|---|',
     ...results.map(r => `| ${r.id} | ${r.input} | ${r.type} | ${r.expected} | ${r.actual} | ${r.result} |`), ''].join('\n'));
 })();

@@ -12,6 +12,40 @@ games, reminders, Memory Bank, Gemini chat (prompt P1 v1 → v3, 1–4 Sep 2026)
 WhatsApp webhook, offline PWA, English/Hindi/Assamese UI, Render/Vercel config.
 None of these features was newly developed in Milestone 2.
 
+## 2026-12-02: Milestone 3, final solution (Tamanna Arora)
+
+### Prompt P1 v4
+- Added `prompts/v4/P1_patient_companion_chat.md` and put the same text in
+  `backend/services/patientChatService.js`. v4 is v3 plus two rules:
+  **6 Medicine safety** (never approve taking, skipping, doubling or changing a
+  dose; send the patient to the doctor) and **7 Stay within the records**
+  (never invent medicines, doses, appointments, places or relatives).
+- `prompts/final/P1_patient_companion_chat.md` now holds v4.
+- The offline fallback reply follows the same dose rule, so a dose question is
+  sent to the doctor even when Gemini is unavailable.
+
+### Bugs fixed (the three Milestone 2 test failures, plus two new findings)
+- **T03** lower-case name blocked login: the name match ignores capital
+  letters and extra spaces (the name is escaped before matching).
+- **T11** double-dose question not referred to the doctor: fixed by v4 rule 6
+  and the fallback dose guard.
+- **T19** anonymous game score saved under the first patient: a session now
+  needs a known patient id or a valid login.
+- **Master PIN**: any account with a plain-text or missing PIN opened with
+  `1234`. Removed; plain-text PINs must match exactly.
+- **T20 (new)** Khasi-speaking patient got Assamese offline replies, because
+  the language check tested `"khasi".includes("as")`. Languages are now
+  matched by full name or code.
+
+### Tests
+- Re-ran everything after the fixes: 20 API tests, 5 browser tests and 2
+  WhatsApp tests, all passing (outputs `*_m3*` in `test-data/outputs/`,
+  screenshots in `docs/screenshots/milestone3/`). Milestone 2 outputs are kept
+  unchanged for comparison.
+- `code/prompt_experiments.js` gained `MODE=dump` (write the filled prompts
+  for v1–v4) and `MODE=score` (score replies collected through another client).
+  The live Gemini comparison is still waiting for a working API key.
+
 ## 2026-11-22: Milestone 2 preparation (Tamanna Arora)
 
 ### Audit and local run

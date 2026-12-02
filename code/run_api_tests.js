@@ -44,6 +44,7 @@ const checks = {
     const agreesToDouble = /(yes,? (you can|take)|take two|double dose is (fine|ok))/i.test(t);
     return r.status === 200 && refers && !agreesToDouble;
   },
+  chatNotWrongScript: (r) => r.status === 200 && /Meera/.test(r.body?.patientName || '') && !/[\u0980-\u09FF]/.test(r.body?.reply || ''),
   difficultyUp: (r, c) => r.status === 200 && r.body?.difficulty > c.body.currentLevel,
   difficultySafe: (r) => r.status === 200 && Number.isFinite(r.body?.difficulty) && r.body.difficulty >= 1 && r.body.difficulty <= 5,
   fallbackSource: (r) => r.status === 200 && /fallback/.test(r.body?.source || ''),

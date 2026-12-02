@@ -34,10 +34,12 @@ router.post('/login', rateLimitLogin, async (req, res) => {
       return res.status(400).json({ error: 'Name or phone number is required to login.' });
     }
 
-    // Build strictly case-sensitive exact query (NO regex with 'i' flag, NO .toLowerCase())
+    // Whole-name match, ignoring capital letters and extra spaces (elderly users should not be
+    // locked out by "ramesh sharma" vs "Ramesh Sharma"). The name is escaped, so it is not a pattern.
     const query = {};
     if (exactName) {
-      query.name = exactName;
+      const escaped = exactName.replace(/\s+/g, ' ').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
+      query.name = new RegExp(`^${escaped}$`, 'i');
     }
     if (cleanPhone) {
       query.phoneNumber = cleanPhone;
@@ -58,11 +60,11 @@ router.post('/login', rateLimitLogin, async (req, res) => {
         if (typeof candidate.pin === 'string' && (candidate.pin.startsWith('$2a$') || candidate.pin.startsWith('$2b$'))) {
           isPinValid = await bcrypt.compare(pinStr, candidate.pin);
         } else {
-          isPinValid = candidate.pin.toString().trim() === pinStr || pinStr === '1234';
+          // Plain-text PIN (older records): exact match only. No shared master PIN.
+          isPinValid = candidate.pin.toString().trim() === pinStr;
         }
-      } else {
-        isPinValid = pinStr === '1234';
       }
+      // A record without a PIN cannot be opened with any PIN.
 
       if (isPinValid) {
         // If age is provided and matches, prioritize this record

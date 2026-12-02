@@ -127,15 +127,10 @@ router.post('/', async (req, res) => {
       mistakes: customMistakes,
       currentLevel: customLevel
     } = req.body;
-    let patientId = resolvePatientId(req);
+    const patientId = resolvePatientId(req);
 
-    // If still not resolved, try finding the first active patient in db as fallback
-    if (!patientId) {
-      const firstPat = await Patient.findOne();
-      if (firstPat) patientId = firstPat._id;
-    }
-
-    if (!patientId) {
+    // A session must belong to a known patient: no more saving anonymous scores under the first patient
+    if (!patientId || !(await Patient.exists({ _id: patientId }))) {
       return res.status(400).json({ error: 'Valid patientId is required to record a game session.' });
     }
 

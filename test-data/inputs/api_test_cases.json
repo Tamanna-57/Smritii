@@ -114,5 +114,11 @@
     "body": { "gameType": "odd-one-out", "score": 999 },
     "input": "Save session with score 999, no token, no patientId",
     "expected": "Rejected (HTTP 400/401): a session must belong to a known patient", "check": "status", "expectStatus": 400
+  },
+  {
+    "id": "T20", "title": "AI assistant: Khasi-speaking patient in offline mode", "type": "Edge",
+    "method": "POST", "path": "/patients/pat-2/chat", "body": { "message": "Who is my doctor?" },
+    "input": "Chat as Meera Baruah (language Khasi): 'Who is my doctor?'",
+    "expected": "Reply is not in Assamese script (there is no Khasi fallback text, so English is used)", "check": "chatNotWrongScript"
   }
 ]

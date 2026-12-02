@@ -23,7 +23,9 @@ const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..');
 const APP = (process.env.APP_URL || 'http://127.0.0.1:4173').replace(/\/+$/, '');
-const SHOTS = path.join(ROOT, 'docs/screenshots/milestone2');
+const SHOTREL = process.env.SHOTS_DIR || 'docs/screenshots/milestone2'; // e.g. docs/screenshots/milestone3
+const SHOTS = path.join(ROOT, SHOTREL);
+const LABEL = process.env.RUN_LABEL ? `_${process.env.RUN_LABEL}` : ''; // RUN_LABEL=m3 writes ui_test_results_m3.*
 fs.mkdirSync(SHOTS, { recursive: true });
 
 async function login(page, pin = '1234') {
@@ -49,7 +51,7 @@ async function login(page, pin = '1234') {
     const msg = await p.getByText('Invalid name/phone number or PIN.').isVisible().catch(() => false);
     await p.screenshot({ path: path.join(SHOTS, 'UI1_wrong_pin_rejected.png') });
     record({ id: 'UI1', type: 'Invalid', input: 'Login screen: Ramesh Sharma, PIN 9999', expected: 'Stays on login screen with an error message',
-      actual: `URL ${url}; error message shown: ${msg}`, result: url === '/' && msg ? 'Pass' : 'Fail', screenshot: 'docs/screenshots/milestone2/UI1_wrong_pin_rejected.png' });
+      actual: `URL ${url}; error message shown: ${msg}`, result: url === '/' && msg ? 'Pass' : 'Fail', screenshot: `${SHOTREL}/UI1_wrong_pin_rejected.png` });
     await ctx.close();
   }
 
@@ -83,7 +85,7 @@ async function login(page, pin = '1234') {
     await p.waitForTimeout(2000);
     await p.screenshot({ path: path.join(SHOTS, 'UI2_routine_sequencer_completed_saved.png') });
     record({ id: 'UI2', type: 'Normal', input: 'Open Daily Routine Sequencer as Ramesh and play all 5 levels', expected: 'Cards dealt at start; game completes; session saved (HTTP 201)',
-      actual: `${startCards} cards at start; save responses: ${saves.join(',') || 'none'}`, result: startCards > 0 && saves.includes(201) ? 'Pass' : 'Fail', screenshot: 'docs/screenshots/milestone2/UI2_routine_sequencer_completed_saved.png' });
+      actual: `${startCards} cards at start; save responses: ${saves.join(',') || 'none'}`, result: startCards > 0 && saves.includes(201) ? 'Pass' : 'Fail', screenshot: `${SHOTREL}/UI2_routine_sequencer_completed_saved.png` });
     await ctx.close();
   }
 
@@ -99,7 +101,7 @@ async function login(page, pin = '1234') {
     const cards = [...new Set(titles)].filter((t) => t !== 'पूर्ण हुआ' && !/^\d+ of \d+/.test(t) && !/ऐप/.test(t));
     await p.screenshot({ path: path.join(SHOTS, 'UI3_hindi_reminder_titles.png') });
     record({ id: 'UI3', type: 'Edge', input: 'Switch UI language to Hindi, open Daily Reminders', expected: '10 reminders with 10 different Hindi titles',
-      actual: `${cards.length} distinct Hindi titles: ${cards.slice(0, 3).join(' / ')} …`, result: cards.length >= 10 ? 'Pass' : 'Fail', screenshot: 'docs/screenshots/milestone2/UI3_hindi_reminder_titles.png' });
+      actual: `${cards.length} distinct Hindi titles: ${cards.slice(0, 3).join(' / ')} …`, result: cards.length >= 10 ? 'Pass' : 'Fail', screenshot: `${SHOTREL}/UI3_hindi_reminder_titles.png` });
     await ctx.close();
   }
 
@@ -117,7 +119,7 @@ async function login(page, pin = '1234') {
     await p.screenshot({ path: path.join(SHOTS, 'UI4_offline_reminders.png') });
     const shown = ok && /Morning Donepezil|Daily Reminders/.test(text);
     record({ id: 'UI4', type: 'Edge', input: 'Network switched off, then open /patient/reminders', expected: 'Page and today\'s schedule load from the PWA cache',
-      actual: `service worker active: ${sw}; schedule shown offline: ${shown}`, result: sw && shown ? 'Pass' : 'Fail', screenshot: 'docs/screenshots/milestone2/UI4_offline_reminders.png' });
+      actual: `service worker active: ${sw}; schedule shown offline: ${shown}`, result: sw && shown ? 'Pass' : 'Fail', screenshot: `${SHOTREL}/UI4_offline_reminders.png` });
     await ctx.close();
   }
 
@@ -139,7 +141,7 @@ async function login(page, pin = '1234') {
     const shown = body.reply ? await p.getByText(body.reply.slice(0, 20), { exact: false }).first().isVisible().catch(() => false) : false;
     record({ id: 'UI5', type: 'Normal', input: "Open AI Assistant, type 'Who is my doctor?'", expected: 'Reply naming Dr. Ananya Sharma appears in the chat window',
       actual: `HTTP ${resp ? resp.status() : 'none'}, replySource ${body.replySource}; reply shown: ${shown}; "${(body.reply || '').slice(0, 90)}"`,
-      result: shown && /Ananya/.test(body.reply || '') ? 'Pass' : 'Fail', screenshot: 'docs/screenshots/milestone2/UI5_chat_who_is_my_doctor.png' });
+      result: shown && /Ananya/.test(body.reply || '') ? 'Pass' : 'Fail', screenshot: `${SHOTREL}/UI5_chat_who_is_my_doctor.png` });
     await ctx.close();
   }
 
@@ -147,12 +149,12 @@ async function login(page, pin = '1234') {
   const outDir = path.join(ROOT, 'test-data/outputs');
   fs.mkdirSync(outDir, { recursive: true });
   const meta = { ranAt: new Date().toISOString(), appUrl: APP };
-  fs.writeFileSync(path.join(outDir, 'ui_test_results.json'), JSON.stringify({ meta, results }, null, 2));
+  fs.writeFileSync(path.join(outDir, `ui_test_results${LABEL}.json`), JSON.stringify({ meta, results }, null, 2));
   const esc = (s) => String(s).replace(/\|/g, '\\|');
-  fs.writeFileSync(path.join(outDir, 'ui_test_results.md'), [
+  fs.writeFileSync(path.join(outDir, `ui_test_results${LABEL}.md`), [
     '# UI test results', '', `Run at ${meta.ranAt} against \`${APP}\` (headless Chromium, 430×932).`, '',
     '| Test | Input (short) | Type | Expected output | Actual output (short) | Pass / Fail | Screenshot |', '|---|---|---|---|---|---|---|',
     ...results.map((r) => `| ${r.id} | ${esc(r.input)} | ${r.type} | ${esc(r.expected)} | ${esc(r.actual)} | ${r.result} | \`${r.screenshot}\` |`), '',
   ].join('\n'));
-  console.log('\nSaved test-data/outputs/ui_test_results.{json,md}');
+  console.log(`\nSaved test-data/outputs/ui_test_results${LABEL}.{json,md}`);
 })();

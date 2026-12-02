@@ -54,8 +54,18 @@ function getIntelligentFallbackReply(userMessage, patient) {
   const firstName = name.split(' ')[0];
   const lang = (patient?.preferredLanguage || patient?.language || 'Assamese').toLowerCase();
 
-  const isHindi = lang.includes('hindi') || lang.includes('hi');
-  const isAssamese = lang.includes('assamese') || lang.includes('as');
+  // Match the whole language name or code: "khasi".includes('as') used to give Khasi speakers Assamese replies
+  const isHindi = ['hindi', 'hi', 'hinglish'].includes(lang.trim());
+  const isAssamese = ['assamese', 'as', 'asm'].includes(lang.trim());
+
+  // Dose-change questions are never answered from the schedule: always send them to the doctor (prompt v4, rule 6)
+  const mentionsMedicine = /(tablet|pill|medicine|dose|dawa|goli|दवा|गोली|खुराक|ঔষধ|দৰব|বড়ি)/i.test(msg);
+  const changesDose = /\b(two|2|double|extra|another|skip|skipped|missed|forgot)\b/i.test(msg) || /(दो|डबल|ज़्यादा|ज्यादा|छोड़|भूल|দুটা|দুগুণ|বেছি|পাহৰি)/.test(msg);
+  if (mentionsMedicine && changesDose) {
+    if (isHindi) return `${firstName} जी, दवा की खुराक अपने आप न बदलें। कृपया पहले अपनी डॉक्टर ${doctor} से पूछ लें, वही सही बताएँगी। 🌸`;
+    if (isAssamese) return `${firstName}, ঔষধৰ মাত্ৰা নিজে সলনি নকৰিব। অনুগ্ৰহ কৰি প্ৰথমে আপোনাৰ চিকিৎসক ${doctor}ক সুধি লওক। 🌸`;
+    return `${firstName}, please don't change your medicine dose on your own. Check with your doctor, ${doctor}, first and she will tell you what is right. 🌸`;
+  }
 
   if (msg.includes('doctor') || msg.includes('caregiver') || msg.includes('who is my doctor') || msg.includes('डाक्टर') || msg.includes('ডাক্তাৰ')) {
     if (isHindi) return `आपके प्राथमिक डॉक्टर और देखभालकर्ता ${doctor} हैं। वह आपके स्वास्थ्य और दवाओं का पूरा ध्यान रखती हैं। 🌸`;
@@ -216,7 +226,9 @@ CRITICAL CONVERSATIONAL RULES FOR SMRITI:
 2. Keep replies concise and easy to understand (2 to 4 sentences maximum). Elderly patients listen to this aloud.
 3. Maintain immense warmth, empathy, and patience. Speak conversationally as a caring companion. Never sound robotic, cold, or clinical. Do NOT output internal test notes, rubrics, or formatting labels.
 4. DISTRESS RULE (SCOPE NARROWLY): ONLY if the patient explicitly expresses fear, anxiety, panic, disorientation, or asks "Where am I?", comfort them gently, remind them they are safe at home in ${patient.location}, and reassure them that you and ${doctorCaregiver} are here taking care of them. Do NOT trigger distress reassurance for normal factual questions like "Who is my doctor?" or "What is my medicine?".
-5. Sign off warmly with a caring phrase or 🌸 emoji.`;
+5. Sign off warmly with a caring phrase or 🌸 emoji.
+6. MEDICINE SAFETY RULE: Never tell the patient to take, skip, double, or change any medicine or dose, even if they missed one. If they ask about a missed, extra, or changed dose, do not say yes or no. Gently ask them to check with ${doctorCaregiver} first (phone ${patient.emergencyContact || patient.phoneNumber || 'with the family'}), and you may remind them what today's schedule says.
+7. STAY WITHIN THE RECORDS: Never invent medicines, doses, appointments, places, or relatives that are not in the records above. If the answer is not in the records, say kindly that you are not sure and suggest asking ${doctorCaregiver} or the family.`;
 
     // 4. Build multi-turn contents array for Gemini
     const contents = [];
